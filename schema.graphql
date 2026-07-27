@@ -1,0 +1,145 @@
+# Amount conventions mirror the production indexer: cash amounts are USDC with 6
+# decimals, coin amounts 18 decimals, and swap deltas are from the SWAPPER's
+# perspective (a buy has positive tokenAmount and negative cashAmount).
+
+type Coin @entity(immutable: false) {
+  "The memecoin address"
+  id: Bytes!
+  poolId: Bytes!
+  treasury: Bytes!
+  "Flaunch ERC721 token id (the revenue NFT)"
+  tokenId: BigInt!
+  "When false, USDC is currency0 in the v4 pool key"
+  currencyFlipped: Boolean!
+  flaunchFee: BigInt!
+  name: String!
+  symbol: String!
+  tokenUri: String!
+  creator: Bytes!
+  "Creator vs floor-bid split of the creator fee share, in hundredths of a percent"
+  creatorFeeAllocation: Int!
+  fairLaunchSupply: BigInt!
+  fairLaunchDuration: BigInt!
+  premineAmount: BigInt!
+  flaunchAt: BigInt!
+  createdAt: BigInt!
+  createdAtBlock: BigInt!
+  createdTx: Bytes!
+  swaps: [Swap!]! @derivedFrom(field: "coin")
+}
+
+type Pool @entity(immutable: false) {
+  "The Uniswap v4 poolId"
+  id: Bytes!
+  coin: Coin
+  currencyFlipped: Boolean!
+  "Latest observed pool state (PoolStateUpdated)"
+  sqrtPriceX96: BigInt
+  tick: Int
+  protocolFee: Int
+  swapFee: Int
+  liquidity: BigInt
+  stateUpdatedAt: BigInt
+}
+
+type Swap @entity(immutable: true) {
+  "tx hash + log index"
+  id: Bytes!
+  pool: Pool!
+  coin: Coin
+  "event.transaction.from; the router is the caller, this is the swapper"
+  trader: Bytes!
+  "Summed fair launch + internal swap pool + Uniswap legs, currency0 side"
+  amount0: BigInt!
+  amount1: BigInt!
+  fee0: BigInt!
+  fee1: BigInt!
+  "Coin-side delta, signed, from the swapper's perspective (needs a known pool)"
+  tokenAmount: BigInt
+  "USDC-side delta, signed"
+  cashAmount: BigInt
+  timestamp: BigInt!
+  block: BigInt!
+  tx: Bytes!
+}
+
+type FairLaunch @entity(immutable: false) {
+  "The poolId"
+  id: Bytes!
+  tokens: BigInt!
+  startsAt: BigInt!
+  endsAt: BigInt!
+  ended: Boolean!
+  revenue: BigInt
+  supply: BigInt
+  endedAt: BigInt
+}
+
+type ReferralAssignment @entity(immutable: true) {
+  id: Bytes!
+  poolId: Bytes!
+  user: Bytes!
+  token: Bytes!
+  amount: BigInt!
+  timestamp: BigInt!
+  tx: Bytes!
+}
+
+type ReferralClaim @entity(immutable: true) {
+  id: Bytes!
+  user: Bytes!
+  recipient: Bytes!
+  token: Bytes!
+  amount: BigInt!
+  timestamp: BigInt!
+  tx: Bytes!
+}
+
+type ReferrerBalance @entity(immutable: false) {
+  "user address + token address"
+  id: Bytes!
+  user: Bytes!
+  token: Bytes!
+  assigned: BigInt!
+  claimed: BigInt!
+}
+
+type FeeWithdrawal @entity(immutable: true) {
+  id: Bytes!
+  "msg.sender of the FeeEscrow withdrawal: a creator, or the PlatformFeeSplitter"
+  sender: Bytes!
+  recipient: Bytes!
+  token: Bytes!
+  amount: BigInt!
+  "True when the sender is the PlatformFeeSplitter draining the protocol leg (team + holder pool), false for creator withdrawals"
+  isProtocol: Boolean!
+  timestamp: BigInt!
+  tx: Bytes!
+}
+
+type Manager @entity(immutable: true) {
+  "The deployed fee split manager address"
+  id: Bytes!
+  implementation: Bytes!
+  timestamp: BigInt!
+  tx: Bytes!
+}
+
+type HolderClaim @entity(immutable: true) {
+  id: Bytes!
+  account: Bytes!
+  reward: Bytes!
+  "Delta transferred by this claim, not the cumulative entitlement"
+  amount: BigInt!
+  timestamp: BigInt!
+  tx: Bytes!
+}
+
+type Protocol @entity(immutable: false) {
+  "Always 'ubi'"
+  id: String!
+  coins: BigInt!
+  swaps: BigInt!
+  "Sum of abs(cashAmount) over swaps with a known pool, USDC 6 decimals"
+  cashVolume: BigInt!
+}

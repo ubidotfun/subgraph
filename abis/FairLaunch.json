@@ -1,0 +1,56 @@
+[
+  {
+    "type": "event",
+    "anonymous": false,
+    "name": "FairLaunchCreated",
+    "inputs": [
+      {
+        "name": "_poolId",
+        "type": "bytes32",
+        "indexed": true
+      },
+      {
+        "name": "_tokens",
+        "type": "uint256",
+        "indexed": false
+      },
+      {
+        "name": "_startsAt",
+        "type": "uint256",
+        "indexed": false
+      },
+      {
+        "name": "_endsAt",
+        "type": "uint256",
+        "indexed": false
+      }
+    ]
+  },
+  {
+    "type": "event",
+    "anonymous": false,
+    "name": "FairLaunchEnded",
+    "inputs": [
+      {
+        "name": "_poolId",
+        "type": "bytes32",
+        "indexed": true
+      },
+      {
+        "name": "_revenue",
+        "type": "uint256",
+        "indexed": false
+      },
+      {
+        "name": "_supply",
+        "type": "uint256",
+        "indexed": false
+      },
+      {
+        "name": "_endedAt",
+        "type": "uint256",
+        "indexed": false
+      }
+    ]
+  }
+]

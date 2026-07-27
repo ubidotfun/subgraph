@@ -1,0 +1,19 @@
+[
+  {
+    "type": "event",
+    "anonymous": false,
+    "name": "ManagerDeployed",
+    "inputs": [
+      {
+        "name": "_manager",
+        "type": "address",
+        "indexed": true
+      },
+      {
+        "name": "_managerImplementation",
+        "type": "address",
+        "indexed": true
+      }
+    ]
+  }
+]

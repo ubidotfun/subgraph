@@ -1,0 +1,56 @@
+[
+  {
+    "type": "event",
+    "anonymous": false,
+    "name": "TokensAssigned",
+    "inputs": [
+      {
+        "name": "_poolId",
+        "type": "bytes32",
+        "indexed": true
+      },
+      {
+        "name": "_user",
+        "type": "address",
+        "indexed": true
+      },
+      {
+        "name": "_token",
+        "type": "address",
+        "indexed": true
+      },
+      {
+        "name": "_amount",
+        "type": "uint256",
+        "indexed": false
+      }
+    ]
+  },
+  {
+    "type": "event",
+    "anonymous": false,
+    "name": "TokensClaimed",
+    "inputs": [
+      {
+        "name": "_user",
+        "type": "address",
+        "indexed": true
+      },
+      {
+        "name": "_recipient",
+        "type": "address",
+        "indexed": false
+      },
+      {
+        "name": "_token",
+        "type": "address",
+        "indexed": true
+      },
+      {
+        "name": "_amount",
+        "type": "uint256",
+        "indexed": false
+      }
+    ]
+  }
+]

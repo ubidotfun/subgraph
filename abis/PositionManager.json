@@ -1,0 +1,199 @@
+[
+  {
+    "type": "event",
+    "anonymous": false,
+    "name": "PoolCreated",
+    "inputs": [
+      {
+        "name": "_poolId",
+        "type": "bytes32",
+        "indexed": true
+      },
+      {
+        "name": "_memecoin",
+        "type": "address",
+        "indexed": false
+      },
+      {
+        "name": "_memecoinTreasury",
+        "type": "address",
+        "indexed": false
+      },
+      {
+        "name": "_tokenId",
+        "type": "uint256",
+        "indexed": false
+      },
+      {
+        "name": "_currencyFlipped",
+        "type": "bool",
+        "indexed": false
+      },
+      {
+        "name": "_flaunchFee",
+        "type": "uint256",
+        "indexed": false
+      },
+      {
+        "name": "_params",
+        "type": "tuple",
+        "indexed": false,
+        "components": [
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "symbol",
+            "type": "string"
+          },
+          {
+            "name": "tokenUri",
+            "type": "string"
+          },
+          {
+            "name": "initialTokenFairLaunch",
+            "type": "uint256"
+          },
+          {
+            "name": "fairLaunchDuration",
+            "type": "uint256"
+          },
+          {
+            "name": "premineAmount",
+            "type": "uint256"
+          },
+          {
+            "name": "creator",
+            "type": "address"
+          },
+          {
+            "name": "creatorFeeAllocation",
+            "type": "uint24"
+          },
+          {
+            "name": "flaunchAt",
+            "type": "uint256"
+          },
+          {
+            "name": "initialPriceParams",
+            "type": "bytes"
+          },
+          {
+            "name": "feeCalculatorParams",
+            "type": "bytes"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "event",
+    "anonymous": false,
+    "name": "PoolStateUpdated",
+    "inputs": [
+      {
+        "name": "_poolId",
+        "type": "bytes32",
+        "indexed": true
+      },
+      {
+        "name": "_sqrtPriceX96",
+        "type": "uint160",
+        "indexed": false
+      },
+      {
+        "name": "_tick",
+        "type": "int24",
+        "indexed": false
+      },
+      {
+        "name": "_protocolFee",
+        "type": "uint24",
+        "indexed": false
+      },
+      {
+        "name": "_swapFee",
+        "type": "uint24",
+        "indexed": false
+      },
+      {
+        "name": "_liquidity",
+        "type": "uint128",
+        "indexed": false
+      }
+    ]
+  },
+  {
+    "type": "event",
+    "anonymous": false,
+    "name": "PoolSwap",
+    "inputs": [
+      {
+        "name": "poolId",
+        "type": "bytes32",
+        "indexed": true
+      },
+      {
+        "name": "flAmount0",
+        "type": "int256",
+        "indexed": false
+      },
+      {
+        "name": "flAmount1",
+        "type": "int256",
+        "indexed": false
+      },
+      {
+        "name": "flFee0",
+        "type": "int256",
+        "indexed": false
+      },
+      {
+        "name": "flFee1",
+        "type": "int256",
+        "indexed": false
+      },
+      {
+        "name": "ispAmount0",
+        "type": "int256",
+        "indexed": false
+      },
+      {
+        "name": "ispAmount1",
+        "type": "int256",
+        "indexed": false
+      },
+      {
+        "name": "ispFee0",
+        "type": "int256",
+        "indexed": false
+      },
+      {
+        "name": "ispFee1",
+        "type": "int256",
+        "indexed": false
+      },
+      {
+        "name": "uniAmount0",
+        "type": "int256",
+        "indexed": false
+      },
+      {
+        "name": "uniAmount1",
+        "type": "int256",
+        "indexed": false
+      },
+      {
+        "name": "uniFee0",
+        "type": "int256",
+        "indexed": false
+      },
+      {
+        "name": "uniFee1",
+        "type": "int256",
+        "indexed": false
+      }
+    ]
+  }
+]
