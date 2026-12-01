@@ -38,6 +38,30 @@ dataSources:
         - event: PoolSwap(indexed bytes32,int256,int256,int256,int256,int256,int256,int256,int256,int256,int256,int256,int256)
           handler: handlePoolSwap
       file: ./src/mapping.ts
+  # Limit orders and auto-buys (deployments/arc-mainnet-5042.json contracts.OrderBook). A fill's
+  # swap is credited to the order's owner: the swap event right before each OrderFilled in the same
+  # transaction is that fill's own (the same rule as ubi.fun's own indexer)
+  - kind: ethereum
+    name: OrderBook
+    network: arc
+    source:
+      address: "0xd488fB2dD118A360D3b93B0a78c0744e2C212Ce6"
+      abi: OrderBook
+      startBlock: 34097418
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.7
+      language: wasm/assemblyscript
+      entities:
+        - OrderFill
+        - Swap
+      abis:
+        - name: OrderBook
+          file: ./abis/OrderBook.json
+      eventHandlers:
+        - event: OrderFilled(indexed uint256,indexed address,indexed address,uint256,uint256,uint256,uint32)
+          handler: handleOrderFilled
+      file: ./src/mapping.ts
   - kind: ethereum
     name: FairLaunch
     network: arc

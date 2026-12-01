@@ -42,13 +42,15 @@ type Pool @entity(immutable: false) {
   stateUpdatedAt: BigInt
 }
 
-type Swap @entity(immutable: true) {
+type Swap @entity(immutable: false) {
   "tx hash + log index"
   id: Bytes!
   pool: Pool!
   coin: Coin
-  "event.transaction.from; the router is the caller, this is the swapper"
+  "Who traded: event.transaction.from, or the order's owner when the swap is an OrderBook fill (sent by its filler)"
   trader: Bytes!
+  "The OrderBook fill this swap made, if any"
+  orderFill: OrderFill
   "Summed fair launch + internal swap pool + Uniswap legs, currency0 side"
   amount0: BigInt!
   amount1: BigInt!
@@ -133,6 +135,32 @@ type HolderClaim @entity(immutable: true) {
   amount: BigInt!
   timestamp: BigInt!
   tx: Bytes!
+}
+
+"An OrderBook fill (limit order or auto-buy): its swap is credited to the order's owner"
+type OrderFill @entity(immutable: true) {
+  "tx hash + log index of the OrderFilled event"
+  id: Bytes!
+  orderId: BigInt!
+  owner: Bytes!
+  filler: Bytes!
+  swap: Swap!
+  "Input the owner paid (tip included): USDC for a buy, the coin for a sell"
+  amountIn: BigInt!
+  "Output the owner received, after the tip"
+  amountOut: BigInt!
+  "The filler's tip in USDC (6 decimals)"
+  tip: BigInt!
+  fillsLeft: BigInt!
+  timestamp: BigInt!
+  tx: Bytes!
+}
+
+"The last PositionManager swap seen in a transaction, not yet paired with an OrderFilled"
+type PendingSwap @entity(immutable: false) {
+  "tx hash"
+  id: Bytes!
+  swap: Swap!
 }
 
 type Protocol @entity(immutable: false) {

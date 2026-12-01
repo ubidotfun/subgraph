@@ -2,8 +2,8 @@
 
 Indexes the protocol's core events: launches, swaps, and pool state from the
 PositionManager hook, fair launch lifecycle, referrer accruals and claims, FeeEscrow
-withdrawals (classified creator vs protocol), fee split manager deployments, and holder
-pool payouts. Deliberately NOT included: per-coin ERC20 Transfer indexing (holder
+withdrawals (classified creator vs protocol), fee split manager deployments, holder
+pool payouts, and OrderBook fills (limit orders and auto-buys). Deliberately NOT included: per-coin ERC20 Transfer indexing (holder
 balances need one dynamic data source per coin and a far heavier sync; the REST API's
 /holders endpoint serves them). Schema conventions are in
 `schema.graphql`; the addresses and start block baked into `subgraph.yaml` come from
@@ -56,7 +56,11 @@ The Graph's hosted network does not index Arc, so you run this on your own
 
 Sync starts at block 12226732 (the protocol deployment block); nothing of ours exists
 before it. Amount conventions: USDC 6 decimals, coins 18 decimals, swap deltas from the
-swapper's perspective (a buy has positive `tokenAmount`).
+swapper's perspective (a buy has positive `tokenAmount`). A limit order or auto-buy fill
+is sent by its filler, so its swap's `trader` is the order's owner, not the transaction's
+sender; `orderFill` links the fill (order id, amounts, the filler's tip). To pair them, the
+subgraph keeps a small `PendingSwap` row per swap transaction from the OrderBook's deploy
+block on, which stays unless an order fill follows it: a little extra storage per swap.
 
 If you would rather not run infrastructure, the REST API at https://api.ubi.fun is the
 zero-setup alternative: https://ubi.fun/docs/integrate/api. The two surfaces overlap on

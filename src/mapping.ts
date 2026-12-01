@@ -1,16 +1,19 @@
-import { BigInt, Bytes } from '@graphprotocol/graph-ts'
+import { BigInt, Bytes, store } from '@graphprotocol/graph-ts'
 import { PoolCreated, PoolStateUpdated, PoolSwap } from '../generated/PositionManager/PositionManager'
 import { FairLaunchCreated, FairLaunchEnded } from '../generated/FairLaunch/FairLaunch'
 import { TokensAssigned, TokensClaimed } from '../generated/ReferralEscrow/ReferralEscrow'
 import { Withdrawal } from '../generated/FeeEscrow/FeeEscrow'
 import { ManagerDeployed } from '../generated/TreasuryManagerFactory/TreasuryManagerFactory'
 import { Claimed } from '../generated/URD/URD'
+import { OrderFilled } from '../generated/OrderBook/OrderBook'
 import {
   Coin,
   FairLaunch,
   FeeWithdrawal,
   HolderClaim,
   Manager,
+  OrderFill,
+  PendingSwap,
   Pool,
   Protocol,
   ReferralAssignment,
@@ -116,6 +119,14 @@ export function handlePoolSwap(event: PoolSwap): void {
   }
 
   swap.save()
+
+  // The last swap in this transaction, for an OrderFilled that follows it (handleOrderFilled).
+  // Only from the OrderBook's deploy block: no fill exists before it
+  if (event.block.number.ge(ORDER_BOOK_START)) {
+    const pending = new PendingSwap(event.transaction.hash)
+    pending.swap = swap.id
+    pending.save()
+  }
   stats.save()
 }
 
@@ -222,4 +233,40 @@ export function handleClaimed(event: Claimed): void {
   claim.timestamp = event.block.timestamp
   claim.tx = event.transaction.hash
   claim.save()
+}
+
+/**
+ * An OrderBook fill: the swap right before it in the same transaction is the fill's own (fill()
+ * makes exactly one swap and emits OrderFilled before anything else can swap), so that swap is the
+ * order owner's trade, not its filler's. Each pending swap pairs with one fill at most.
+ */
+/** The OrderBook's deploy block (subgraph.yaml, deployments/arc-mainnet-5042.json) */
+const ORDER_BOOK_START = BigInt.fromI32(34097418)
+
+export function handleOrderFilled(event: OrderFilled): void {
+  const pending = PendingSwap.load(event.transaction.hash)
+  if (pending == null) {
+    return
+  }
+  const swap = Swap.load(pending.swap)
+  store.remove('PendingSwap', event.transaction.hash.toHexString())
+  if (swap == null) {
+    return
+  }
+  const fill = new OrderFill(event.transaction.hash.concatI32(event.logIndex.toI32()))
+  fill.orderId = event.params.orderId
+  fill.owner = event.params.owner
+  fill.filler = event.params.filler
+  fill.swap = swap.id
+  fill.amountIn = event.params.amountIn
+  fill.amountOut = event.params.amountOut
+  fill.tip = event.params.tip
+  fill.fillsLeft = event.params.fillsLeft
+  fill.timestamp = event.block.timestamp
+  fill.tx = event.transaction.hash
+  fill.save()
+
+  swap.trader = event.params.owner
+  swap.orderFill = fill.id
+  swap.save()
 }
